@@ -1,94 +1,163 @@
 <!DOCTYPE html><html lang="id">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Game Tambah-Tambahan Anak TK</title>
-<style>
+    <meta charset="UTF-8">
+    <title>Game Tambah-Tambahan Anak TK</title><style>
     body {
         font-family: 'Comic Sans MS', 'Poppins', sans-serif;
-        background: #FFEFD5; /* pastel peach */
+        background: #FFF4D2;
         text-align: center;
         padding: 20px;
         color: #333;
     }
     .card {
         background: #FFFFFF;
-        border-radius: 20px;
-        padding: 20px;
-        width: 320px;
+        border-radius: 25px;
+        padding: 25px;
+        width: 350px;
         margin: auto;
-        box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+        animation: pop 0.4s ease;
+    }
+    @keyframes pop {
+        from { transform: scale(0.8); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
     }
     h2 {
-        color: #FF6F61; /* bright coral */
+        color: #FF6F61;
+        font-size: 32px;
+        font-weight: bold;
+    }
+    #character {
+        width: 150px;
+        margin-bottom: 10px;
+    }
+    #question {
+        font-size: 40px;
+        margin: 20px 0;
+        color: #4A4A4A;
+    }
+    input {
+        padding: 12px;
+        border-radius: 12px;
+        border: 2px solid #FFB347;
+        font-size: 26px;
+        width: 80%;
+        text-align: center;
+        margin-top: 10px;
     }
     button {
         background: #4CAF50;
         color: white;
-        padding: 12px 20px;
+        padding: 14px 22px;
         border: none;
-        border-radius: 12px;
-        font-size: 18px;
+        border-radius: 15px;
+        font-size: 24px;
         cursor: pointer;
-        margin-top: 15px;
+        margin-top: 18px;
+        transition: 0.2s;
     }
     button:hover {
-        background: #45a049;
-    }
-    input {
-        padding: 10px;
-        border-radius: 10px;
-        border: 2px solid #FFB347;
-        font-size: 18px;
-        width: 80%;
-        margin-top: 10px;
+        transform: scale(1.05);
     }
     #feedback {
         margin-top: 20px;
-        font-size: 22px;
+        font-size: 28px;
         font-weight: bold;
     }
+    .level-btn {
+        background: #FFB347;
+        margin: 5px;
+    }
 </style>
+
 </head>
-<body>
-<h1>Game Tambah-Tambahan Anak TK</h1>
-<p id="question">1 + 1 = ?</p><div class="options">
-  <button onclick="checkAnswer(1)">1</button>
-  <button onclick="checkAnswer(2)">2</button>
-  <button onclick="checkAnswer(3)">3</button>
-</div><p id="result"></p>
-<button onclick="nextQuestion()" style="font-size: 24px; padding: 10px 20px; margin-top: 20px;">Soal Berikutnya</button><script>
-    // Suara
-    const soundCorrect = new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_7e0f3e1f5a.mp3');
-    const soundWrong = new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_41c446c2e3.mp3');
-    const bgMusic = new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_8c89d5d4ac.mp3');
+<body><div class="card">
+    <img id="character" src="https://cdn-icons-png.flaticon.com/512/620/620851.png">
+    <h2>Game Tambah-Tambahan</h2>
+
+    <div id="levelBox">
+        <p>Pilih Level:</p>
+        <button class="level-btn" onclick="setLevel(1)">Mudah</button>
+        <button class="level-btn" onclick="setLevel(2)">Sedang</button>
+        <button class="level-btn" onclick="setLevel(3)">Sulit</button>
+    </div>
+
+    <p id="question">0 + 0 = ?</p>
+
+    <input id="answer" type="number" placeholder="Jawaban" />
+    <br>
+    <button onclick="checkAnswer()">Jawab</button>
+    <button onclick="nextQuestion()" style="background:#2196F3;">Soal Berikutnya</button>
+    <button onclick="toggleFullscreen()" style="background:#9C27B0;">Fullscreen</button>
+
+    <p id="feedback"></p>
+</div>
+
+<script>
+    let level = 1;
+
+    const sClick = new Audio('https://actions.google.com/sounds/v1/cartoon/pop.ogg');
+    const sCorrect = new Audio('https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg');
+    const sWrong = new Audio('https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg');
+
+    const bgMusic = new Audio('https://cdn.pixabay.com/download/audio/2022/03/15/audio_5f1ff7179e.mp3');
     bgMusic.loop = true;
-    bgMusic.volume = 0.3;
+    bgMusic.volume = 3,5;
     bgMusic.play();
 
-    function getRandomNumber() {
-        return Math.floor(Math.random() * 10) + 1;
+    function setLevel(lv) {
+        level = lv;
+        nextQuestion();
     }
 
-    let num1 = getRandomNumber();
-    let num2 = getRandomNumber();
+    function randomNumber() {
+        if (level === 1) return Math.floor(Math.random() * 5) + 1;
+        if (level === 2) return Math.floor(Math.random() * 10) + 1;
+        return Math.floor(Math.random() * 20) + 1;
+    }
 
-    document.getElementById('num1').textContent = num1;
-    document.getElementById('num2').textContent = num2;
+    let a = randomNumber();
+    let b = randomNumber();
+
+    function nextQuestion() {
+        sClick.play();
+        a = randomNumber();
+        b = randomNumber();
+        document.getElementById('question').textContent = `${a} + ${b} = ?`;
+        document.getElementById('answer').value = "";
+        document.getElementById('feedback').textContent = "";
+    }
 
     function checkAnswer() {
-        let answer = document.getElementById('answer').value;
-        let feedback = document.getElementById('feedback');
+        sClick.play();
 
-        if (answer == num1 + num2) {
+        let ans = document.getElementById('answer').value;
+        let feedback = document.getElementById('feedback');
+        let character = document.getElementById('character');
+
+        if (ans == a + b) {
             feedback.textContent = "✨ Benar! Hebat sekali! ✨";
             feedback.style.color = "green";
-            soundCorrect.play();
+            sCorrect.play();
+            character.src = "https://cdn-icons-png.flaticon.com/512/742/742751.png";
         } else {
             feedback.textContent = "❌ Salah, coba lagi ya!";
             feedback.style.color = "red";
-            soundWrong.play();
+            sWrong.play();
+            character.src = "https://cdn-icons-png.flaticon.com/512/620/620851.png";
         }
     }
-</script></body>
+
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+        } else {
+            document.exitFullscreen();
+        }
+    }
+
+    nextQuestion();
+</script>
+
+</body>
 </html>
